@@ -1,108 +1,71 @@
+
 <!DOCTYPE html>
 <html lang="az">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Evolution Lab — Təkamül simulyatoru</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Genetik Alqoritm Simulyatoru</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="min-h-screen text-slate-100">
-  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-  <main class="relative z-10 max-w-[1500px] mx-auto px-4 py-5 lg:px-7">
-    <header class="flex flex-wrap items-center justify-between gap-4 mb-6">
-      <div class="flex items-center gap-3">
-        <div class="brand-mark"><i></i><i></i><i></i></div>
-        <div><div class="flex items-center gap-2"><h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">EVOLUTION <span class="text-emerald-300">LAB</span></h1><span class="tag">BETA 1.0</span></div><p class="text-[10px] text-slate-500 tracking-[.19em] mt-1">ARTIFICIAL LIFE · GENETIC ALGORITHM SIMULATOR</p></div>
-      </div>
-      <div class="flex items-center gap-4"><div class="live-indicator"><i id="liveDot"></i><span id="statusText">PAUSED</span></div><div class="text-right hidden sm:block"><p class="micro-label">SESSION TIME</p><p class="mono text-sm" id="elapsed">00:00</p></div></div>
+<body>
+
+  <div class="container">
+    <header>
+      <span>EVOLUTION LAB</span>
+      <h1>Genetik Alqoritm Simulyatoru</h1>
+      <p>0 və 1-lər vasitəsilə təkamül prosesinin simulyasiyası</p>
     </header>
 
-    <section class="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-5">
-      <article class="metric-card"><div class="metric-head"><span class="micro-label">GENERATION</span><span class="metric-symbol">⌁</span></div><div class="metric-value" id="generation">01/10</div><p class="metric-note">Təkamül mərhələsi</p></article>
-      <article class="metric-card"><div class="metric-head"><span class="micro-label">POPULATION</span><span class="metric-symbol">◉</span></div><div class="metric-value" id="population">30</div><p class="metric-note">Canlıların sayı</p></article>
-      <article class="metric-card"><div class="metric-head"><span class="micro-label">AVG. FITNESS</span><span class="metric-symbol">↗</span></div><div class="metric-value" id="avgFitness">—</div><p class="metric-note">Orta uyğunluq göstəricisi</p></article>
-      <article class="metric-card"><div class="metric-head"><span class="micro-label">BEST FITNESS</span><span class="metric-symbol">✧</span></div><div class="metric-value" id="bestFitness">—</div><p class="metric-note">Ən uyğun canlının nəticəsi</p></article>
+    <section class="target">
+      <h2>Hədəf xromosom</h2>
+      <div id="target" class="bits"></div>
+      <p>Məqsədimiz hədəf ardıcıllığı tapmaqdır.</p>
     </section>
 
-    <section class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-4">
-      <div class="min-w-0 space-y-4">
-        <section class="panel overflow-hidden">
-          <div class="panel-heading flex flex-wrap items-center justify-between gap-3">
-            <div><div class="flex items-center gap-2"><span class="section-pip"></span><h2 class="font-bold tracking-wide">LIVING ECOSYSTEM</h2><span class="tag tag-green">LIVE WORLD</span></div><p class="text-xs text-slate-500 mt-1">Canlıları izlə, mühitə müdaxilə et və təkamülü müşahidə et.</p></div>
-            <div class="flex items-center gap-2"><span class="micro-label">BIOME</span><select id="biomeSelect" class="select-control"><option value="forest">Meşə</option><option value="desert">Səhra</option><option value="ice">Buzlaq</option></select></div>
-          </div>
-          <div class="world-wrap" style="position:relative">
-            <canvas id="worldCanvas" aria-label="Canlıların hərəkət etdiyi simulyasiya sahəsi"></canvas>
-            <div class="world-overlay top-left"><span class="pulse-dot"></span> ECOSYSTEM ACTIVE</div>
-            <div class="world-overlay top-right mono" id="worldCoords">X: 000 · Y: 000</div>
-            <div class="world-overlay bottom-left"><span class="legend-dot creature-dot"></span> Canlı <span class="legend-dot food-dot"></span> Qida <span class="legend-dot danger-dot"></span> Təhlükə</div>
-            <div class="world-overlay bottom-right mono" id="worldCount">30 ORGANISMS</div>
-            <div class="world-hint" id="worldHint">Xəritəyə kliklə: qida yerləşdir · Shift + klik: təhlükə yarat</div>
-            <!-- 10 nəsildən sonra yekun nəticə -->
-            <div id="resultOverlay" style="display:none;position:absolute;inset:0;z-index:30;align-items:center;justify-content:center;padding:16px;background:rgba(2,10,7,.78);backdrop-filter:blur(3px)">
-              <div class="panel p-5 w-full max-w-md max-h-full overflow-auto">
-                <div class="flex items-center justify-between mb-4"><div><h3 class="font-bold tracking-wide">ƏN İDEAL CANLI</h3><p class="text-xs text-slate-500 mt-1">10 nəslin yekun nəticəsi</p></div><span class="tag tag-green">RESULT</span></div>
-                <div id="resultBody"></div>
-                <div class="flex gap-2 mt-4"><button id="resultRestart" class="btn-primary">↻ Yeni təcrübə</button><button id="resultClose" class="btn-ghost">Bağla</button></div>
-              </div>
-            </div>
-          </div>
-          <div class="world-toolbar flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2"><button id="startBtn" class="btn-primary"><span>▶</span> Başlat</button><button id="stepBtn" class="btn-secondary">Növbəti nəsil</button><button id="resetBtn" class="btn-ghost">↻ Sıfırla</button></div>
-            <div class="flex items-center gap-3"><label for="speedRange" class="micro-label">SÜRƏT</label><input id="speedRange" type="range" min="1" max="5" value="2" class="accent-range"><span id="speedValue" class="mono text-xs text-emerald-300">2x</span></div>
-          </div>
-        </section>
+    <section class="panel">
+      <h2>01. İlkin populyasiya</h2>
+      <p>İlkin fərdlər və onların uyğunluq göstəriciləri</p>
+      <div id="population" class="population"></div>
+    </section>
 
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <article class="panel p-4">
-            <div class="flex items-center justify-between mb-3"><div><h3 class="font-bold text-sm">GENETIC PROGRESS</h3><p class="text-xs text-slate-500 mt-1">Nəsillər üzrə uyğunluq dəyişikliyi</p></div><span class="tag">FITNESS / GEN</span></div>
-            <div class="chart-wrap"><canvas id="fitnessChart"></canvas></div>
-          </article>
-          <article class="panel p-4">
-            <div class="flex items-center justify-between mb-3"><div><h3 class="font-bold text-sm">POPULATION DATA</h3><p class="text-xs text-slate-500 mt-1">Canlıların sayının dəyişməsi</p></div><span class="tag">COUNT / GEN</span></div>
-            <div class="chart-wrap"><canvas id="populationChart"></canvas></div>
-          </article>
-        </section>
+    <section class="panel">
+      <h2>02. Ata və ana seçimi</h2>
+      <div id="parents" class="two-col">
+        <div class="empty">Valideynlər hələ seçilməyib</div>
       </div>
-
-      <aside class="space-y-4">
-        <section class="panel p-4">
-          <div class="flex items-center justify-between mb-4"><div><h2 class="font-bold text-sm tracking-wide">LAB CONTROLS</h2><p class="text-xs text-slate-500 mt-1">Eksperiment parametrləri</p></div><span class="lab-icon">⌘</span></div>
-          <div class="control-block"><div class="flex justify-between items-center"><label for="mutationRange">Mutasiya faizi</label><strong id="mutationValue" class="control-value">15%</strong></div><input id="mutationRange" type="range" min="0" max="50" value="15" class="accent-range w-full"><div class="range-ends"><span>0%</span><span>50%</span></div></div>
-          <div class="control-block"><div class="flex justify-between items-center"><label for="foodRange">Qida miqdarı</label><strong id="foodValue" class="control-value">45</strong></div><input id="foodRange" type="range" min="10" max="100" value="45" class="accent-range w-full"><div class="range-ends"><span>Az</span><span>Çox</span></div></div>
-          <div class="control-block"><div class="flex justify-between items-center"><label for="populationRange">Başlanğıc populyasiya</label><strong id="populationValue" class="control-value">30</strong></div><input id="populationRange" type="range" min="10" max="70" step="5" value="30" class="accent-range w-full"><div class="range-ends"><span>10</span><span>70</span></div></div>
-          <div class="control-block"><div class="flex justify-between items-center"><label for="dangerRange">Təhlükə səviyyəsi</label><strong id="dangerValue" class="control-value">2</strong></div><input id="dangerRange" type="range" min="0" max="5" value="2" class="accent-range w-full"><div class="range-ends"><span>Yoxdur</span><span>Yüksək</span></div></div>
-          <button id="applyBtn" class="btn-apply w-full mt-2">Parametrləri tətbiq et <span>→</span></button>
-          <p class="text-[10px] text-slate-500 mt-2 leading-relaxed">Parametrlər növbəti simulyasiya addımlarına təsir edir. Populyasiya ölçüsü sıfırlama zamanı tətbiq olunur.</p>
-        </section>
-
-        <section class="panel p-4">
-          <div class="flex items-center justify-between mb-3"><div><h3 class="font-bold text-sm">SELECTED ORGANISM</h3><p class="text-xs text-slate-500 mt-1">Canlının genetik profili</p></div><span class="tag tag-green" id="organismId">NONE</span></div>
-          <div id="noSelection" class="empty-state">Dünyada istənilən canlının üzərinə kliklə və onun genlərini araşdır.</div>
-          <div id="organismDetails" class="hidden">
-            <div class="flex items-center gap-3 mb-3"><div id="organismSwatch" class="organism-swatch"></div><div><p class="font-bold text-sm" id="organismName">Organism #01</p><p class="text-xs text-slate-500" id="organismStatus">Aktiv canlı</p></div></div>
-            <div id="geneRows" class="space-y-3"></div>
-            <div class="mt-4 pt-3 border-t border-white/10 flex justify-between text-xs"><span class="text-slate-500">Fitness score</span><strong class="text-emerald-300 mono" id="organismFitness">—</strong></div>
-          </div>
-        </section>
-
-        <section class="panel p-4">
-          <div class="flex items-center justify-between mb-3"><h3 class="font-bold text-sm">GENETIC PROCESS</h3><span class="tag">ALGORITHM</span></div>
-          <div class="process-list">
-            <div class="process-item"><span class="process-number">01</span><div><b>Selection</b><p>Uyğun canlılar seçilir</p></div><span class="process-state">●</span></div>
-            <div class="process-item"><span class="process-number">02</span><div><b>Crossover</b><p>Genlər birləşdirilir</p></div><span class="process-state">●</span></div>
-            <div class="process-item"><span class="process-number">03</span><div><b>Mutation</b><p>Genlərdə dəyişiklik yaranır</p></div><span class="process-state">●</span></div>
-            <div class="process-item"><span class="process-number">04</span><div><b>New generation</b><p>Yeni nəsil formalaşır</p></div><span class="process-state">●</span></div>
-          </div>
-          <div class="last-event mt-3"><span class="pulse-dot"></span><p id="eventText">Simulyasiyanı başlat və təkamülü izlə.</p></div>
-        </section>
-      </aside>
+      <button id="selectBtn">Valideynləri seç</button>
     </section>
-    <footer class="flex flex-wrap justify-between gap-2 text-[10px] text-slate-600 py-5"><span>EVOLUTION LAB · EDUCATIONAL SIMULATION</span><span>SELECTION / CROSSOVER / MUTATION / FITNESS</span></footer>
-  </main>
+
+    <section class="panel">
+      <h2>03. Çarpazlama (Crossover)</h2>
+      <p>Kəsilmə nöqtəsi: <strong id="cutValue">4</strong></p>
+      <input type="range" id="cut" min="1" max="7" value="4">
+      <div id="children" class="two-col">
+        <div class="empty">Əvvəlcə valideynləri seçin</div>
+      </div>
+      <button id="crossBtn" disabled>Çarpazlama apar</button>
+    </section>
+
+    <section class="panel">
+      <h2>04. Mutasiya (Mutation)</h2>
+      <p>Övlad xromosomlarından birində təsadüfi gen dəyişdirilir.</p>
+      <div id="mutationInfo" class="empty">Mutasiya gözlənilir</div>
+      <button id="mutateBtn" disabled>Mutasiya et</button>
+    </section>
+
+    <section class="panel">
+      <h2>05. Yeni nəsil</h2>
+      <div id="generation"></div>
+      <button id="nextBtn" disabled>Yeni nəsli yarat</button>
+    </section>
+
+    <div id="message" class="message">
+      Simulyasiyaya başlamaq üçün valideynləri seçin.
+    </div>
+
+    <button id="resetBtn" class="reset">Yenidən başla</button>
+  </div>
+
   <script src="script.js"></script>
 </body>
 </html>
